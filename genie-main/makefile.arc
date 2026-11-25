@@ -341,7 +341,12 @@ ifeq ($(F77),gfortran)
     FFLAGS += -O2
     FFLAGS += -O3 
     FFLAGS += -funroll-loops 
-    FFLAGS += -msse
+    is_Apple_Si := $(if $(filter aarch64-apple-darwin%,$(shell $(F77) -dumpmachine)),yes,no)
+    ifeq ($(is_Apple_Si),yes)
+      FFLAGS += -mcpu=apple-m1+simd
+    else
+      FFLAGS += -msse
+    endif
     FFLAGS += -fno-automatic
   endif
   ifeq ($(BUILD),DEBUG)
