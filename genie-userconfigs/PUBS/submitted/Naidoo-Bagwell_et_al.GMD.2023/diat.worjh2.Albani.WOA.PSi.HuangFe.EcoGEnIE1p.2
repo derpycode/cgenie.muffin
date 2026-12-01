@@ -1,0 +1,228 @@
+# 10-year surface ecosystem pilot on the Albani grid.
+# Required fifth argument to runmuffin.sh: diat.worjh2.Albani.WOA.PSi.HuangFe.seed
+# Seed: spun-up diat.worjh2.Albani with WOA13 PO4 and Si and annual Huang V2 Fe.
+# Carbon and silicon isotope tracers are disabled.
+# The three nutrient fields are initial conditions for a freely evolving run.
+
+# *******************************************************************
+# *** Like muffin.CBE.worjh2.BASESFeTDTL.Albani with Si cycle on **********************
+# *******************************************************************
+#
+# *** CLIMATE *******************************************************
+#
+# set climate feedback (climate responding to changing pCO2)
+ea_36=y
+#
+# *** BIOLOGICAL NEW PRODUCTION *************************************
+#
+# biological scheme ID string
+# NOTE: with ECOGEM, no BIOGEM biological scheme must be selected
+bg_par_bio_prodopt="NONE"
+#
+# *** ORGANIC MATTER EXPORT RATIOS **********************************
+#
+# [dealt with by ECOGEM]
+#
+# *** INORGANIC MATTER EXPORT RATIOS ********************************
+#
+# [dealt with by ECOGEM]
+#
+# *** REMINERALIZATION **********************************************
+#
+# DOC lifetime (yrs)
+bg_par_bio_remin_DOMlifetime=0.5
+# initial fractional abundance of POC component #2
+bg_par_bio_remin_POC_frac2=0.0557
+# depth of remineralization or particulate organic matter
+bg_par_bio_remin_POC_eL1=589.9451
+# remineralization length #2 for POC
+bg_par_bio_remin_POC_eL2=1000000.0
+# initial fractional abundance of CaCO3 component #2
+bg_par_bio_remin_CaCO3_frac2=0.45
+# depth of remineralization or CaCO3
+bg_par_bio_remin_CaCO3_eL1=1.8905e+003
+# remineralization length #2 for CaCO3
+bg_par_bio_remin_CaCO3_eL2=1000000.0
+# *** optional changes to align with PALEO recommendations **********
+# set 'instantaneous' water column remineralziation
+bg_par_bio_remin_sinkingrate_physical=9.9E9
+bg_par_bio_remin_sinkingrate_reaction=25.0
+#
+# --- NITROGEN ------------------------------------------------------ Fanny - June 2020
+## Nitrification
+# NH4 oxidation rate constant (yr-1)
+bg_par_nitri_mu=7.30
+# NH4 half-saturatation constant for NH4 oxidation (mol kg-1)
+bg_par_nitri_c0_NH4=0.01E-06
+# O2 half-saturatation constant for NH4 oxidation (mol kg-1)
+bg_par_nitri_c0_O2=0.02E-06
+## Denitrification
+#F switch hard threshold scheme for OM remineralisation
+bg_ctrl_bio_remin_thresh = .true.
+#F denitrification O2 threshold (40E-6, Naafs etal 2019)
+bg_par_bio_remin_cthresh_O2=30E-6
+#
+# iron tracer scheme
+# NOTE: the base-config requires TFe and TL tracers
+bg_opt_geochem_Fe='hybrid'
+# exponent for aeolian Fe solubility [use 1.0 for uniform solubility]
+bg_par_det_Fe_sol_exp=0.500
+# aeolian Fe solubility
+bg_par_det_Fe_sol=0.002441
+# modifier of the scavenging rate of dissolved Fe
+bg_par_scav_Fe_sf_POC=0.225
+# no scavenged regeneration
+bg_par_scav_fremin=0.0
+# return POFe
+bg_ctrl_bio_NO_fsedFe=.false.
+# Variable Fe:C
+bg_ctrl_bio_red_fixedFetoC=.false.
+# adjust pK'(FeL)
+bg_par_K_FeL_pP=11.0
+#(max) C/Fe organic matter ratio
+bg_par_bio_red_POFe_POC=250000.0
+#[FeT] dependent Fe:C ratio [Ridgwell, 2001] -- power
+bg_par_bio_FetoC_pP=-0.4225
+#[FeT] dependent Fe:C ratio [Ridgwell, 2001] -- scaling
+bg_par_bio_FetoC_K=103684.0
+#[FeT] dependent Fe:C ratio [Ridgwell, 2001] -- constant
+bg_par_bio_FetoC_C=0.0
+#
+# --- Si ----------------------------------------------
+#
+# *** ECOGEM ********************************************************
+#
+# ecosystem configuration
+# PFTs with diatoms, pico and eukaryotes
+eg_par_ecogem_plankton_file ='EcoGEnIE_1p2.eco'
+
+#################### Nitrogen ############################
+eg_useNO3                   =.false.
+eg_nquota                   =.false.
+################## Phosphorus ############################
+eg_usePO4                   =.true.
+eg_pquota                   =.true.
+######################## Iron ############################
+eg_useFe                    =.true.
+eg_fquota                   =.true.
+################# Chlorophyll ############################
+eg_chlquota                 =.true.
+################# d13C ###################################
+eg_useDIC_13C               =.false.
+#################### Silicate ############################
+eg_useSiO2                  =.true.
+eg_squota                   =.true.
+
+# Allometric exponents from Dutkiewicz et al. 2020; coefficients adapted towards Si_ens_090
+
+# Phosphate
+eg_vmaxPO4_a=0.1697
+eg_vmaxPO4_b=-0.27
+eg_affinPO4_a=1.10
+eg_affinPO4_b=-0.54
+eg_qminP_a=0.004375
+eg_qminP_b=-0.17
+eg_qmaxP_a=0.0145833
+eg_qmaxP_b=-0.17
+
+# Silicic acid
+eg_vmaxSiO2_a=0.9900
+eg_vmaxSiO2_b=-0.27
+eg_affinSiO2_a=9.575
+eg_affinSiO2_b=-0.54
+eg_qminSi_a=0.6336
+eg_qminSi_b=-0.17
+eg_qmaxSi_a=2.112
+eg_qmaxSi_b=-0.17
+
+# Iron
+eg_vmaxFe_a=3.960e-4
+eg_vmaxFe_b=-0.27
+eg_affinFe_a=0.175
+eg_affinFe_b=-0.54
+eg_qminFe_a=1.0e-6
+eg_qminFe_b=-0.17
+eg_qmaxFe_a=4.0e-6
+eg_qmaxFe_b=-0.17
+
+# eukaryote photosynthetic rate
+eg_vmaxDIC_a_pft_pico=0.9
+eg_vmaxDIC_b_pft_pico=0.08
+
+eg_vmaxDIC_a_pft_eukaryote=1.4
+eg_vmaxDIC_b_pft_eukaryote=-0.08
+
+eg_vmaxDIC_a_pft_diatom=3.9
+eg_vmaxDIC_b_pft_diatom=-0.08
+
+# Grazing parameters from Dutkiewicz et al. (2020)
+eg_graz_a=30.9
+eg_graz_b=-0.16
+eg_par_diatom_palatability_mod=0.4
+
+# 
+eg_ns=2
+
+eg_respir_a=0
+
+# DOM parameters
+eg_beta_mort_a =   0.8 # Maximum fraction to DOM as ESD --> zero
+eg_beta_mort_b =   0.4 # Minimum fraction to DOM as ESD --> infinity 
+eg_beta_mort_c = 100.0 # Size at 50:50 partition (default = 100 µm)
+eg_beta_graz_a =   0.8 # Maximum fraction to DOM as ESD --> zero
+eg_beta_graz_b =   0.4 # Minimum fraction to DOM as ESD --> infinity
+eg_beta_graz_c = 100.0 # Size at 50:50 partition (default = 100 µm)
+# ???
+eg_nsubtime=25
+eg_n_keco=1
+# exponent for modifier of CaCO3:POC export ratio
+eg_par_bio_red_POC_CaCO3_pP  = 0.7440 # exponent for modifier of CaCO3:POC export ratio
+# underlying export CaCO3 as a proportion of particulate organic matter (i.e., CaCO3/POC)
+eg_par_bio_red_POC_CaCO3     = 0.0285 # underlying export CaCO3 as a proportion of particulate organic matter (i.e., CaCO3/POC)
+#
+# *** DATA SAVING ***************************************************
+#
+# ECOGEM uses the BIOGEM time-slice schedule, so keep that schedule active.
+# Suppress BIOGEM diagnostics and keep its time-series window outside surface runs.
+bg_par_data_save_level=0
+bg_ctrl_data_save_2d=.false.
+bg_ctrl_data_save_3d=.false.
+bg_ctrl_data_save_3d_sig=.false.
+bg_ctrl_data_save_sig_ascii=.false.
+bg_ctrl_data_save_sig_autoend=.false.
+bg_par_data_save_sig_dt=1.0e9
+# disable ECOGEM restarts (as not currently coded up / used)
+eg_ctrl_ncrst      = .false.
+eg_ctrl_continuing = .false.
+#
+# *** FORCINGS ******************************************************
+#
+bg_par_forcing_name="worjh2.RpCO2.Albani.0ka.surface"
+bg_par_atm_force_scale_val_3=278.0E-06
+#
+# *** MISC **********************************************************
+#
+# kraus-turner mixed layer scheme on (1) or off (0)
+go_imld = 1
+# *** optional changes to align with PALEO recommendations **********
+# set mixed layer to be only diagnosed (for ECOGEM)
+go_ctrl_diagmld=.true.
+# add seaice attenuation of PAR
+eg_ctrl_PARseaicelimit=.true.
+# relative partitioning of C into DOM
+eg_par_beta_POCtoDOC=0.75
+# maximum time-scale to geochemical reaction completion (days)
+bg_par_bio_geochem_tau=90.0
+# extend solubility and geochem constant T range (leave S range as default)
+gm_par_geochem_Tmin  = -2.0
+gm_par_geochem_Tmax  = 45.0
+gm_par_carbchem_Tmin = -2.0
+gm_par_carbchem_Tmax = 45.0
+#
+# *******************************************************************
+# *** END ***********************************************************
+# *******************************************************************
+#
+bg_ctrl_bio_remin_opal_fixed=.false.
+bg_par_bio_remin_sinkingrate=83.146
+bg_par_bio_red_POC_opal=0.17185

@@ -1,0 +1,49 @@
+ 
+ 01                 02    03
+ \/                 \/    \/
+
+-START-OF-DATA-
+Picoplankton       0.6   1
+Picoplankton       1.9   1
+Eukaryote          6.0   1
+Eukaryote         19.0   1
+Eukaryote         60.0   1
+Eukaryote        190.0   1
+Eukaryote        600.0   1
+Diatom             6.0   1
+Diatom            19.0   1
+Diatom            60.0   1
+Diatom           190.0   1
+Diatom           600.0   1
+Zooplankton        1.9   1
+Zooplankton        6.0   1
+Zooplankton       19.0   1
+Zooplankton       60.0   1
+Zooplankton      190.0   1
+Zooplankton      600.0   1
+Zooplankton     1900.0   1
+-END-OF-DATA-
+
+ /\                 /\    /\
+ 01                 02    03
+
+DATA FORMAT AND ORDER
+---------------------
+
+COLUMN #01: plankton functional type name
+COLUMN #02: plankton diameter (micrometers)
+COLUMN #03: number of randomised replicates
+
+INFO: TRACER ASSIGNMENT RULES
+-----------------------------
+Plankton functional type one of: Prochlorococcus
+                                 Synechococcus
+                                 Picoeukaryote
+		                         Picoplankton
+                                 Diatom
+                                 Coccolithophore
+                                 Diazotroph
+ 			                     Eukaryote
+                                 Phytoplankton
+                                 Zooplankton
+                                 Mixotroph

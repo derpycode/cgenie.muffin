@@ -454,7 +454,9 @@ CONTAINS
        mort_protect(:)=1.0
        herbivory(:)=.false.
        carnivory(:)=.false.
-       palatability(:)=1.0
+       palatability(:) = 1.0
+	   palatability(:) = merge(par_diatom_palatability_mod, palatability(:), pft.eq.'diatom')
+	   palatability(:) = merge(par_cocco_palatability_mod, palatability(:), pft.eq.'coccolithophore')
        growthcost_factor(:)=1.0
     endif
     ! set growth costs (could do the same for autotrophy in coccolithophores) - Fanny Mar21
@@ -531,7 +533,8 @@ CONTAINS
     ! other parameters
     qcarbon(:)  =     qcarbon_a * volume(:) ** qcarbon_b
     alphachl(:) =    alphachl_a * volume(:) ** alphachl_b
-    graz(:)     =        graz_a * volume(:) ** graz_b     * heterotrophy(:)
+!    graz(:)     =        graz_a * volume(:) ** graz_b     * heterotrophy(:)
+    graz(:) = min(graz_a * volume(:)**graz_b, 9.8) * heterotrophy(:)
     kg(:)       =          kg_a * volume(:) ** kg_b
     pp_opt(:)   =pp_opt_a_array * volume(:) ** pp_opt_b
     pp_sig(:)   =pp_sig_a_array * volume(:) ** pp_sig_b
