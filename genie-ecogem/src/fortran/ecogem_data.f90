@@ -659,10 +659,10 @@ CONTAINS
     plankton(iCarb, :,:,:,n_k-n_keco+1:n_k) = 1.0e-1
     do jp=1,npmax
        if (chlquota) plankton(iChlo,jp,:,:,n_k-n_keco+1:n_k) = chl2nmax / 6.625 * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
-       if (nquota)   plankton(iNitr,jp,:,:,n_k-n_keco+1:n_k) = qmin(iNitr,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
-       if (pquota)   plankton(iPhos,jp,:,:,n_k-n_keco+1:n_k) = qmin(iPhos,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
-       if (squota)   plankton(iSili,jp,:,:,n_k-n_keco+1:n_k) = qmin(iSili,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
-       if (fquota)   plankton(iIron,jp,:,:,n_k-n_keco+1:n_k) = qmin(iIron,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
+       if (nquota)   plankton(iNitr,jp,:,:,n_k-n_keco+1:n_k) = qmax(iNitr,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
+       if (pquota)   plankton(iPhos,jp,:,:,n_k-n_keco+1:n_k) = qmax(iPhos,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
+       if (squota)   plankton(iSili,jp,:,:,n_k-n_keco+1:n_k) = qmax(iSili,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
+       if (fquota)   plankton(iIron,jp,:,:,n_k-n_keco+1:n_k) = qmax(iIron,jp)   * plankton(iCarb,jp,:,:,n_k-n_keco+1:n_k)
     enddo
 
     !print*, 'plankiso(iCarb13C)     ', plankiso(iCarb13C, :,:,:,:)
