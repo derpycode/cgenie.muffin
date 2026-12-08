@@ -60,54 +60,66 @@ MODULE ecogem_lib
   ! *** ECOSYSTEM MODEL RATE and RELATIONSHIP PARAMETERS ************************************************************************* !
   ! ****************************************************************************************************************************** !
   ! Nitrogen parameters
-  real :: qminN_a,   qminN_b        ! a/b: minimum quota
-  real :: qmaxN_a,   qmaxN_b        ! a/b: maximum quota
-  real :: kexcN_a,   kexcN_b        ! a/b: excretion rate
-  real :: amminhib                  ! ammonium inhibition of NO3 and NO2 uptake or growth
+  real :: qminN_a,     qminN_b             ! a/b: minimum quota
+  real :: qmaxN_a,     qmaxN_b             ! a/b: quota at max growth
+  real :: qsatN_a = 0.0, qsatN_b = 0.0     ! a/b: quota at uptake satiation (a=0 uses Qmax)
+  logical :: ctrl_n_quota_droop = .false.  ! use normalized Droop for N growth limitation
+  real :: kexcN_a,     kexcN_b             ! a/b: excretion rate
+  real :: amminhib                         ! ammonium inhibition of NO3 and NO2 uptake or growth
   ! Nitrate
-  real :: vmaxNO3_a, vmaxNO3_b      ! a/b: maximum nitrate uptake rate    (Michaelis-Menten)
-  real ::affinNO3_a    ,affinNO3_b  ! a/b: half-saturation nitrate uptake (Michaelis-Menten)
+  real :: vmaxNO3_a,   vmaxNO3_b           ! a/b: maximum nitrate uptake rate (Michaelis-Menten)
+  real :: affinNO3_a,  affinNO3_b          ! a/b: nitrate uptake affinity     (Michaelis-Menten)
   ! Nitrite
-  real :: vmaxNO2_a, vmaxNO2_b      ! a/b: maximum nitrite uptake rate    (Michaelis-Menten)
-  real ::affinNO2_a,affinNO2_b      ! a/b: half-saturation nitrite uptake (Michaelis-Menten)
+  real :: vmaxNO2_a,   vmaxNO2_b           ! a/b: maximum nitrite uptake rate (Michaelis-Menten)
+  real :: affinNO2_a,  affinNO2_b          ! a/b: nitrite uptake affinity     (Michaelis-Menten)
   ! Ammonium
-  real :: vmaxNH4_a, vmaxNH4_b      ! a/b: maximum ammonium uptake rate    (Michaelis-Menten)
-  real ::affinNH4_a,affinNH4_b      ! a/b: half-saturation ammonium uptake (Michaelis-Menten)
+  real :: vmaxNH4_a,   vmaxNH4_b           ! a/b: maximum ammonium uptake rate (Michaelis-Menten)
+  real :: affinNH4_a,  affinNH4_b          ! a/b: ammonium uptake affinity     (Michaelis-Menten)
   namelist/ini_ecogem_nml/qminN_a,qmaxN_a,vmaxNO3_a,affinNO3_a,vmaxNO2_a,affinNO2_a,vmaxNH4_a,affinNH4_a,kexcN_a,amminhib
   namelist/ini_ecogem_nml/qminN_b,qmaxN_b,vmaxNO3_b,affinNO3_b,vmaxNO2_b,affinNO2_b,vmaxNH4_b,affinNH4_b,kexcN_b
+  namelist/ini_ecogem_nml/qsatN_a,qsatN_b,ctrl_n_quota_droop
   ! Phosphorus parameters
-  real ::   qminP_a,   qminP_b      ! a/b: minimum quota
-  real ::   qmaxP_a,   qmaxP_b      ! a/b: maximum quota
-  real :: vmaxPO4_a, vmaxPO4_b      ! a/b: maximum uptake rate       (Michaelis-Menten)
-  real ::affinPO4_a,affinPO4_b      ! a/b: half-saturation uptake    (Michaelis-Menten)
-  real ::   kexcP_a,   kexcP_b      ! a/b: excretion rate
+  real :: qminP_a,     qminP_b             ! a/b: minimum quota
+  real :: qmaxP_a,     qmaxP_b             ! a/b: quota at max growth
+  real :: qsatP_a = 0.0, qsatP_b = 0.0     ! a/b: quota at uptake satiation (a=0 uses Qmax)
+  logical :: ctrl_p_quota_droop = .true.   ! use normalized Droop for P growth limitation
+  real :: vmaxPO4_a,   vmaxPO4_b           ! a/b: maximum uptake rate (Michaelis-Menten)
+  real :: affinPO4_a,  affinPO4_b          ! a/b: uptake affinity     (Michaelis-Menten)
+  real :: kexcP_a,     kexcP_b             ! a/b: excretion rate
   namelist/ini_ecogem_nml/qminP_a,qmaxP_a,vmaxPO4_a,affinPO4_a,kexcP_a
   namelist/ini_ecogem_nml/qminP_b,qmaxP_b,vmaxPO4_b,affinPO4_b,kexcP_b
+  namelist/ini_ecogem_nml/qsatP_a,qsatP_b,ctrl_p_quota_droop
   ! Iron parameters
-  real :: qminFe_a,qminFe_b         ! a/b: minimum quota
-  real :: qmaxFe_a,qmaxFe_b         ! a/b: maximum quota
-  real :: vmaxFe_a,vmaxFe_b         ! a/b: maximum uptake rate    (Michaelis-Menten)
-  real ::affinFe_a,affinFe_b        ! a/b: half-saturation uptake (Michaelis-Menten)
-  real :: kexcFe_a,kexcFe_b         ! a/b: excretion rate
+  real :: qminFe_a,    qminFe_b            ! a/b: minimum quota
+  real :: qmaxFe_a,    qmaxFe_b            ! a/b: quota at max growth
+  real :: qsatFe_a = 0.0, qsatFe_b = 0.0   ! a/b: quota at uptake satiation (a=0 uses Qmax)
+  logical :: ctrl_fe_quota_droop = .true.  ! use normalized Droop for Fe growth limitation
+  real :: vmaxFe_a,    vmaxFe_b            ! a/b: maximum uptake rate    (Michaelis-Menten)
+  real :: affinFe_a,   affinFe_b           ! a/b: uptake affinity (Michaelis-Menten)
+  real :: kexcFe_a,    kexcFe_b            ! a/b: excretion rate
   namelist/ini_ecogem_nml/qminFe_a,qmaxFe_a,vmaxFe_a,affinFe_a,kexcFe_a
   namelist/ini_ecogem_nml/qminFe_b,qmaxFe_b,vmaxFe_b,affinFe_b,kexcFe_b
+  namelist/ini_ecogem_nml/qsatFe_a,qsatFe_b,ctrl_fe_quota_droop
   ! Silicon parameters
-  real ::   qminSi_a,  qminSi_b     ! a/b: minimum quota
-  real ::   qmaxSi_a,  qmaxSi_b     ! a/b: maximum quota
-  real :: vmaxSiO2_a,vmaxSiO2_b     ! a/b: maximum uptake rate    (Michaelis-Menten)
-  real ::affinSiO2_a,affinSiO2_b    ! a/b: half-saturation uptake (Michaelis-Menten)
-  real ::   kexcSi_a,  kexcSi_b     ! a/b: excretion rate
+  real :: qminSi_a,    qminSi_b            ! a/b: minimum quota
+  real :: qmaxSi_a,    qmaxSi_b            ! a/b: quota at max growth
+  real :: qsatSi_a = 0.0, qsatSi_b = 0.0   ! a/b: quota at uptake satiation (a=0 uses Qmax)
+  logical :: ctrl_si_quota_droop = .false. ! use normalized Droop for Si growth limitation
+  real :: vmaxSiO2_a,  vmaxSiO2_b          ! a/b: maximum uptake rate (Michaelis-Menten)
+  real :: affinSiO2_a, affinSiO2_b         ! a/b: uptake affinity     (Michaelis-Menten)
+  real :: kexcSi_a,    kexcSi_b            ! a/b: excretion rate
   namelist/ini_ecogem_nml/qminSi_a,qmaxSi_a,vmaxSiO2_a,affinSiO2_a,kexcSi_a
   namelist/ini_ecogem_nml/qminSi_b,qmaxSi_b,vmaxSiO2_b,affinSiO2_b,kexcSi_b
+  namelist/ini_ecogem_nml/qsatSi_a,qsatSi_b,ctrl_si_quota_droop
   ! Carbon quota and Photosynthesis parameters
-  real :: vmaxDIC_a,vmaxDIC_b,vmaxDIC_c       ! a/b/c: maximum photosynthetic rate
-  real :: qcarbon_a,qcarbon_b       ! a/b: carbon per cell
-  real :: alphachl_a,alphachl_b     ! a/b: initial slope of PI curve
-  real :: PARfrac                   ! PAR fraction of solar radiation
-  real :: chl2nmax                  !      maximum chlorophyll to nitrogen ratio
-  real :: biosynth                  !      cost of biosynthesis
-  real :: k_w                       !      light attenuation by water
-  real :: k_chl                     !      light attenuation by chlorophyll a
+  real :: vmaxDIC_a,vmaxDIC_b,vmaxDIC_c    ! a/b/c: maximum photosynthetic rate
+  real :: qcarbon_a,qcarbon_b              ! a/b:   carbon per cell
+  real :: alphachl_a,alphachl_b            ! a/b:   initial slope of PI curve
+  real :: PARfrac                          !        PAR fraction of solar radiation
+  real :: chl2nmax                         !        maximum chlorophyll to nitrogen ratio
+  real :: biosynth                         !        cost of biosynthesis
+  real :: k_w                              !        light attenuation by water
+  real :: k_chl                            !        light attenuation by chlorophyll a
   real :: vmaxDIC_a_pft_pico,vmaxDIC_b_pft_pico
   real :: vmaxDIC_a_pft_cocco,vmaxDIC_b_pft_cocco
   real :: vmaxDIC_a_pft_diatom,vmaxDIC_b_pft_diatom
@@ -315,6 +327,7 @@ MODULE ecogem_lib
   REAL             ,ALLOCATABLE,DIMENSION(:)    ::palatability                             ! Lower value for defence strategy
   REAL             ,ALLOCATABLE,DIMENSION(:)    ::NO3up,Nfix,calcify,silicify              ! PFT dependent traits
   REAL             ,ALLOCATABLE,DIMENSION(:,:)  ::qmin,qmax,vmax,affinity,kexc             ! Nutrient quota parameters
+  REAL             ,ALLOCATABLE,DIMENSION(:,:)  ::qsat ! Maximum storage quota
   REAL             ,ALLOCATABLE,DIMENSION(:)    ::qcarbon,alphachl                         ! Carbon quota and Photosynthesis parameters
   REAL             ,ALLOCATABLE,DIMENSION(:)    ::graz,kg,pp_opt,pp_sig                    ! Grazing parameters
   REAL             ,ALLOCATABLE,DIMENSION(:)    ::respir,biosink,mort,beta_graz,beta_mort  ! Other loss parameters

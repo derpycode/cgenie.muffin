@@ -47,7 +47,7 @@ CONTAINS
        ! check for C biomass < 0
        quota(io,:) = merge(qmin(io,:),quota(io,:),biomass(iCarb,:).le.0.0)   ! Qmin if C biomass <=0
        ! check for outside quota min or max
-       quota(io,:) = merge(qmax(io,:),quota(io,:),quota(io,:).gt.qmax(io,:)) ! Qmax if Q>Qmax
+       quota(io,:) = merge(qsat(io,:),quota(io,:),quota(io,:).gt.qsat(io,:)) ! Qsat if Q>Qsat
        quota(io,:) = merge(qmin(io,:),quota(io,:),quota(io,:).lt.qmin(io,:)) ! Qmin if Q<Qmin
 
     enddo
@@ -81,19 +81,18 @@ CONTAINS
     ! ---------------------------------------------------------- !
     integer :: io
     real,dimension(iomax,npmax) :: denom ! JDW Aaron Diatom 23   
+    logical,dimension(iomax) :: droop
     !
     ! *****************************************************************
     ! ******************** Evaluate Limitation ***********************
     ! *****************************************************************
     ! VLlimit --> Von Leibig limitation by most limiting nutrient
     !             1 = replete, 0 = no C assimilation
-    !             N,Si   - linear from quota
-    !             P & Fe - Droop from quota
+    !             Linear or normalized Droop for each element
     !
     ! qreg   --> individual nutrient status for uptake regualtion
     !            0 = quota full, 1 = quota empty
-    !            linear for all elements (not needed for Si)
-    !            qreg(C,:) = inverse of qreg for most limiting element
+    !            decreases linearly from Qmin to Qsat
     ! qreg_h --> hill number transformed version (qreg_h=qreg^hill)
     !
     ! Initialise
@@ -101,30 +100,43 @@ CONTAINS
     VLlimit(:)       = 0.0 ! (npmax)
     qreg(:,:)        = 0.0 ! (iomax,npmax)
     qreg_h(:,:)      = 0.0 ! (iomax,npmax)
-    ! JDW: precalculate qmin-qmax to avoid divide by zero errorss
-    denom = merge(1.0/(qmax - qmin),0.0,qmax.gt.0.0) ! JDW: calculate 1.0/denominator and take care of instances of 1.0/0.0 Aaron Diatom 23
-    ! Calculate quota limitation terms
-    ! N and Si take linear form
-    ! Modified to take into account no N limitation by diazotrophs - Fanny Jun20
-    if (nquota) then
-      limit(iNitr,:) = (quota(iNitr,:) - qmin(iNitr,:)) * denom(iNitr,:)
-      limit(iNitr,:) = merge(1.0,limit(iNitr,:),pft.eq.'diazotroph')
-    endif
-    if (squota) limit(iSili,:) = (quota(iSili,:) - qmin(iSili,:)) * denom(iSili,:) ! JDW
-    !if (squota) limit(iSili,:) = (quota(iSili,:) - qmin(iSili,:)) / ( qmax(iSili,:) - qmin(iSili,:)) ! original Aaron Diatom 23
-    ! P and Fe take normalised Droop form
-    if (pquota) limit(iPhos,:) = (1.0 - qmin(iPhos,:)/quota(iPhos,:)) / (1.0 - qmin(iPhos,:)/qmax(iPhos,:) )
-    if (fquota) limit(iIron,:) = (1.0 - qmin(iIron,:)/quota(iIron,:)) / (1.0 - qmin(iIron,:)/qmax(iIron,:) )
+    ! Inverse quota range for linear growth limitation.
+    denom(:,:) = 0.0
+    where (qmax.gt.qmin) denom = 1.0/(qmax - qmin)
+
+    ! Set the quota response for each element (true/false)
+    if (nquota) droop(iNitr) = ctrl_n_quota_droop
+    if (pquota) droop(iPhos) = ctrl_p_quota_droop
+    if (fquota) droop(iIron) = ctrl_fe_quota_droop
+    if (squota) droop(iSili) = ctrl_si_quota_droop
+
+    ! Growth reaches its maximum at Qmax.
+    do io = 2,iomax ! skip carbon index
+       if (droop(io)) then
+          where (qmax(io,:).gt.qmin(io,:).and.quota(io,:).gt.0.0)
+             limit(io,:) = min(1.0,max(0.0,(1.0 - qmin(io,:)/quota(io,:)) / &
+                                           (1.0 - qmin(io,:)/qmax(io,:))) )
+          endwhere
+       else
+          limit(io,:) = (quota(io,:) - qmin(io,:)) * denom(io,:)
+          where (quota(io,:).ge.qmax(io,:).and.qmax(io,:).gt.qmin(io,:)) limit(io,:) = 1.0
+       endif
+    enddo
+    if (nquota) limit(iNitr,:) = merge(1.0,limit(iNitr,:),pft.eq.'diazotroph') ! diazotrophs are exempt from N limitation
 
     ! Set Von Leibig limitation according to most limiting nutrient (excluding iCarb=1)
     ! VLlimit(:) = minval(limit(2:iomax,:),1) ! original
     VLlimit(:) = minval(limit(2:max(iNitr,iPhos,iIron),:),1) ! JDW: calculate limitation for N,P,Fe only
     VLlimit = merge(minval(limit(2:iomax,:),1),minval(limit(2:max(iNitr,iPhos,iIron),:),1),silicify.eq.1.0) ! JDW: in case of diatom reset taking into account SiO2 Aaron Diatom 23
 
-    do io = 2,iomax ! skip carbon index; quota = X:C biomass ratio
-       ! Calculate linear regulation term
-       qreg(io,:) = (qmax(io,:) - quota(io,:)) * denom(io,:) ! JDW
-       !qreg(io,:) = (qmax(io,:) - quota(io,:)) / (qmax(io,:) - qmin(io,:) ) ! original Aaron Diatom 23
+    ! Uptake and assimilation shut off at Qsat.
+    where (qsat.ne.qmax.and.qsat.gt.qmin)
+       denom = 1.0/(qsat - qmin)
+    elsewhere (qsat.le.qmin)
+       denom = 0.0
+    endwhere
+    do io = 2,iomax ! skip carbon index
+       qreg(io,:) = (qsat(io,:) - quota(io,:)) * denom(io,:)
        ! Transform regulation term using hill number
        qreg_h(io,:) = qreg(io,:) ** hill
     enddo

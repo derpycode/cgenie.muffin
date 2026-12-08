@@ -8766,11 +8766,23 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                     </param>
                     <param name="qmaxN_a">
 			<value datatype="real">1.7e-1</value>
-	                  <description>Nitrogen maximum quota - intercept</description>
+	                  <description>Nitrogen quota at max growth - intercept</description>
                     </param>
                     <param name="qmaxN_b">
 			<value datatype="real">0.00</value>
-	                  <description>Nitrogen maximum quota - exponent</description>
+	                  <description>Nitrogen quota at max growth - exponent</description>
+                    </param>
+                    <param name="qsatN_a">
+                        <value datatype="real">0.0</value>
+                        <description>N:C quota at uptake satiation. Zero uses Qmax at each cell size.</description>
+                    </param>
+                    <param name="qsatN_b">
+                        <value datatype="real">0.0</value>
+                        <description>Nitrogen quota at uptake satiation - cell volume exponent</description>
+                    </param>
+                    <param name="ctrl_n_quota_droop">
+                        <value datatype="boolean">.FALSE.</value>
+                        <description>Use normalized Droop N growth limitation. False uses the linear quota response.</description>
                     </param>
       <!-- Nitrate parameters -->
                     <param name="vmaxNO3_a">
@@ -8847,11 +8859,23 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                     </param>
                     <param name="qmaxP_a">
 			<value datatype="real">1.1e-2</value>
-	                  <description>Phosphorus maximum quota - intercept</description>
+	                  <description>Phosphorus quota at max growth - intercept</description>
                     </param>
                     <param name="qmaxP_b">
 			<value datatype="real">0.00</value>
-	                  <description>Phosphorus maximum quota - exponent</description>
+	                  <description>Phosphorus quota at max growth - exponent</description>
+                    </param>
+                    <param name="qsatP_a">
+                        <value datatype="real">0.0</value>
+                        <description>P:C quota at uptake satiation. Zero uses Qmax at each cell size.</description>
+                    </param>
+                    <param name="qsatP_b">
+                        <value datatype="real">0.0</value>
+                        <description>Phosphorus quota at uptake satiation - cell volume exponent</description>
+                    </param>
+                    <param name="ctrl_p_quota_droop">
+                        <value datatype="boolean">.TRUE.</value>
+                        <description>Use normalized Droop P growth limitation. False uses the linear quota response.</description>
                     </param>
                     <param name="vmaxPO4_a">
 			<value datatype="real">4.4e-2</value>
@@ -8888,11 +8912,23 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                     </param>
                     <param name="qmaxFe_a">
 			<value datatype="real">4.0e-6</value>
-	                  <description>Iron maximum quota - intercept</description>
+	                  <description>Iron quota at max growth - intercept</description>
                     </param>
                     <param name="qmaxFe_b">
 			<value datatype="real">0.0</value>
-	                  <description>Iron maximum quota - exponent</description>
+	                  <description>Iron quota at max growth - exponent</description>
+                    </param>
+                    <param name="qsatFe_a">
+                        <value datatype="real">0.0</value>
+                        <description>Fe:C quota at uptake satiation. Zero uses Qmax at each cell size.</description>
+                    </param>
+                    <param name="qsatFe_b">
+                        <value datatype="real">0.0</value>
+                        <description>Iron quota at uptake satiation - cell volume exponent</description>
+                    </param>
+                    <param name="ctrl_fe_quota_droop">
+                        <value datatype="boolean">.TRUE.</value>
+                        <description>Use normalized Droop Fe growth limitation. False uses the linear quota response.</description>
                     </param>
                     <param name="vmaxFe_a">
 			<value datatype="real">1.40e-4</value>
@@ -8929,11 +8965,23 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                     </param>
                     <param name="qmaxSi_a">
 			<value datatype="real">0.004</value>
-	                  <description>Silicon maximum quota - intercept</description>
+	                  <description>Silicon quota at max growth - intercept</description>
                     </param>
                     <param name="qmaxSi_b">
 			<value datatype="real">0.0</value>
-	                  <description>Silicon maximum quota - exponent</description>
+	                  <description>Silicon quota at max growth - exponent</description>
+                    </param>
+                    <param name="qsatSi_a">
+                        <value datatype="real">0.0</value>
+                        <description>Si:C quota at uptake satiation. Zero uses Qmax at each cell size.</description>
+                    </param>
+                    <param name="qsatSi_b">
+                        <value datatype="real">0.0</value>
+                        <description>Silicon quota at uptake satiation - cell volume exponent</description>
+                    </param>
+                    <param name="ctrl_si_quota_droop">
+                        <value datatype="boolean">.FALSE.</value>
+                        <description>Use normalized Droop Si growth limitation. False uses the linear quota response.</description>
                     </param>
                     <param name="vmaxSiO2_a">
 			<value datatype="real">0.077</value>

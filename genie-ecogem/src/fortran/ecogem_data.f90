@@ -67,7 +67,8 @@ CONTAINS
        if (nquota) then
           write(*,*)  '- Nitrogen parameters  -------------------------------'
           write(*,69) '  - N minimum quota                       (qminN) : a=',    qminN_a,', b=',    qminN_b
-          write(*,69) '  - N maximum quota                       (qmaxN) : a=',    qmaxN_a,', b=',    qmaxN_b
+          write(*,69) '  - N quota at max growth                 (qmaxN) : a=',    qmaxN_a,', b=',    qmaxN_b
+          write(*,69) '  - N quota at uptake satiation           (qsatN) : a=',    qsatN_a,', b=',    qsatN_b
           if (useNO3) then
              write(*,69) '  - Maximum nitrate uptake rate         (vmaxNO3) : a=',  vmaxNO3_a,', b=',  vmaxNO3_b
              write(*,69) '  - Nitrate uptake affinity            (affinNO3) : a=', affinNO3_a,', b=', affinNO3_b
@@ -88,7 +89,8 @@ CONTAINS
        if (pquota) then
           write(*,*)  '- Phosphorus parameters  -----------------------------'
           write(*,69) '  - P minimum quota                       (qminP) : a=',    qminP_a,', b=',    qminP_b
-          write(*,69) '  - P maximum quota                       (qmaxP) : a=',    qmaxP_a,', b=',    qmaxP_b
+          write(*,69) '  - P quota at max growth                 (qmaxP) : a=',    qmaxP_a,', b=',    qmaxP_b
+          write(*,69) '  - P quota at uptake satiation           (qsatP) : a=',    qsatP_a,', b=',    qsatP_b
           write(*,69) '  - Maximum phosphate uptake rate       (vmaxPO4) : a=',  vmaxPO4_a,', b=',  vmaxPO4_b
           write(*,69) '  - Phosphate uptake affinity          (affinPO4) : a=', affinPO4_a,', b=', affinPO4_b
           write(*,69) '  - Half-sat. for phosphate uptake         (kPO4) : a=', vmaxPO4_a/affinPO4_a,', b=', vmaxPO4_b-affinPO4_b
@@ -97,7 +99,8 @@ CONTAINS
        if (fquota) then
           write(*,*)  '-- Dynamic Iron quotas  ------------------------------'
           write(*,69) '  - Fe minimum quota                     (qminFe) : a=',   qminFe_a,', b=',   qminFe_b
-          write(*,69) '  - Fe maximum quota                     (qmaxFe) : a=',   qmaxFe_a,', b=',   qmaxFe_b
+          write(*,69) '  - Fe quota at max growth               (qmaxFe) : a=',   qmaxFe_a,', b=',   qmaxFe_b
+          write(*,69) '  - Fe quota at uptake satiation         (qsatFe) : a=',   qsatFe_a,', b=',   qsatFe_b
           write(*,69) '  - Maximum iron uptake rate             (vmaxFe) : a=',   vmaxFe_a,', b=',   vmaxFe_b
           write(*,69) '  - Iron uptake affinity                (affinFe) : a=',  affinFe_a,', b=',  affinFe_b
           write(*,69) '  - Half-sat. for iron uptake               (kFe) : a=', vmaxFe_a/affinFe_a,', b=', vmaxFe_b-affinFe_b
@@ -106,7 +109,8 @@ CONTAINS
        if (squota) then
           write(*,*)  '-- Dynamic Silicon quotas  ---------------------------'
           write(*,69) '  - Si minimum quota                     (qminSi) : a=' ,   qminSi_a,', b=',   qminSi_b
-          write(*,69) '  - Si maximum quota                     (qmaxSi) : a=' ,   qmaxSi_a,', b=',   qmaxSi_b
+          write(*,69) '  - Si quota at max growth               (qmaxSi) : a=',   qmaxSi_a,', b=',   qmaxSi_b
+          write(*,69) '  - Si quota at uptake satiation         (qsatSi) : a=',   qsatSi_a,', b=',   qsatSi_b
           write(*,69) '  - Maximum silica uptake rate         (vmaxSiO2) : a=' , vmaxSiO2_a,', b=', vmaxSiO2_b
           write(*,69) '  - Silica uptake affinity            (affinSiO2) : a=' ,affinSiO2_a,', b=',affinSiO2_b
           write(*,69) '  - Half-sat. for silica uptake           (kSiO2) : a=', vmaxSiO2_a/affinSiO2_a,', b=', vmaxSiO2_b-affinSiO2_b
@@ -432,6 +436,7 @@ CONTAINS
     ! initialise plankton parameters
     qmin(:,:)     = 0.0
     qmax(:,:)     = 0.0
+    qsat(:,:)     = 0.0
     vmax(:,:)     = 0.0
     affinity(:,:) = 0.0
     kexc(:,:)     = 0.0
@@ -476,7 +481,8 @@ CONTAINS
     if (nquota) then ! nitrogen parameters
        qmin(iNitr,:)      =    qminN_a * volume(:) **    qminN_b
        qmax(iNitr,:)      =    qmaxN_a * volume(:) **    qmaxN_b
-       if (maxval((qmin(iNitr,:)/qmax(iNitr,:))).gt.1.0) print*,"WARNING: Nitrogen Qmin > Qmax. Population inviable!"
+       qsat(iNitr,:)      = qmax(iNitr,:)
+       if (qsatN_a.ne.0.0) qsat(iNitr,:) = qsatN_a * volume(:) ** qsatN_b
        if (useNO3) then ! nitrate parameters
           vmax(iNO3,:)     =  vmaxNO3_a * volume(:) **  vmaxNO3_b * autotrophy(:) * NO3up(:)
           affinity(iNO3,:) = affinNO3_a * volume(:) ** affinNO3_b * autotrophy(:) !* NO3up(:) Fanny - otherwise up_inorg(NO3) is NaN -> the best would be to prevent up_inorg to be Nan
@@ -499,7 +505,8 @@ CONTAINS
     if (pquota) then ! phosphorus parameters
        qmin(iPhos,:)    =   qminP_a  * volume(:) **    qminP_b
        qmax(iPhos,:)    =   qmaxP_a  * volume(:) **    qmaxP_b
-       if (maxval((qmin(iPhos,:)/qmax(iPhos,:))).gt.1.0) print*,"WARNING: Phosphate Qmin > Qmax. Population inviable!"
+       qsat(iPhos,:)    = qmax(iPhos,:)
+       if (qsatP_a.ne.0.0) qsat(iPhos,:) = qsatP_a * volume(:) ** qsatP_b
        vmax(iPO4,:)     = vmaxPO4_a  * volume(:) **  vmaxPO4_b * autotrophy(:)
        affinity(iPO4,:) = affinPO4_a * volume(:) ** affinPO4_b * autotrophy(:)
        kexc(iPhos,:)    =   kexcP_a  * volume(:) **    kexcP_b
@@ -508,13 +515,15 @@ CONTAINS
     if (fquota) then ! iron parameters
        qmin(iIron,:)   =  qminFe_a * volume(:) **  qminFe_b
        qmax(iIron,:)   =  qmaxFe_a * volume(:) **  qmaxFe_b
-       if (maxval((qmin(iIron,:)/qmax(iIron,:))).gt.1.0) print*,"WARNING: Iron Qmin > Qmax. Population inviable!"
+       qsat(iIron,:)   = qmax(iIron,:)
+       if (qsatFe_a.ne.0.0) qsat(iIron,:) = qsatFe_a * volume(:) ** qsatFe_b
        vmax(iFe,:)     =  vmaxFe_a * volume(:) **  vmaxFe_b * autotrophy(:)
        affinity(iFe,:) = affinFe_a * volume(:) ** affinFe_b * autotrophy(:)
        kexc(iIron,:)   =  kexcFe_a * volume(:) **  kexcFe_b
        ! Diazotrophs have higher Fe demands - Fanny Jun20
        qmin(iIron,:)   = merge(qmin(iIron,:)*10.0,qmin(iIron,:),Nfix.eq.1.0)
        qmax(iIron,:)   = merge(qmax(iIron,:)*10.0,qmax(iIron,:),Nfix.eq.1.0)
+       qsat(iIron,:)   = merge(qsat(iIron,:)*10.0,qsat(iIron,:),Nfix.eq.1.0)
        affinity(iFe,:) = merge(affinity(iFe,:)/10.0,affinity(iFe,:),Nfix.eq.1.0)
       !!! FANNY CHECK
       !io = 1
@@ -524,11 +533,31 @@ CONTAINS
     if (squota) then ! silicon parameters
        qmin(iSili,:)     =   qminSi_a * volume(:) **    qminSi_b                 * silicify(:)
        qmax(iSili,:)     =   qmaxSi_a * volume(:) **    qmaxSi_b                 * silicify(:)
-       if (maxval((qmin(iSili,:)/qmax(iSili,:))).gt.1.0) print*,"WARNING: Silicon Qmin > Qmax. Population inviable!"
+       qsat(iSili,:)     = qmax(iSili,:)
+       if (qsatSi_a.ne.0.0) qsat(iSili,:) = qsatSi_a * volume(:) ** qsatSi_b * silicify(:)
        vmax(iSiO2,:)     = vmaxSiO2_a * volume(:) **  vmaxSiO2_b * autotrophy(:) * silicify(:)
        affinity(iSiO2,:) = affinSiO2_a * volume(:) ** affinSiO2_b * autotrophy(:)
        kexc(iSili,:)     =  kexcSi_a  * volume(:) **    kexcSi_b                 * silicify(:)
     endif
+
+	! check Qmin<Qmax<=Qsat
+    if (nquota) call check_quotas(iNitr, 'N')
+    if (pquota) call check_quotas(iPhos, 'P')
+    if (fquota) call check_quotas(iIron, 'Fe')
+    if (squota) call check_quotas(iSili, 'Si')
+
+    ! Limit maximum nutrient uptake to 10 times potential C fixation × Qmin.
+    ! BAW: This is a hack, introduced because quota-specific uptake rates can vastly exceed PCmax
+    ! (Good reason to replace quota with Instant Acclimation model)
+    if (nquota) then
+       if (useNO3) vmax(iNO3,:) = min(vmax(iNO3,:), 10.0 * vmax(iDIC,:) * qmin(iNitr,:))
+       if (useNO2) vmax(iNO2,:) = min(vmax(iNO2,:), 10.0 * vmax(iDIC,:) * qmin(iNitr,:))
+       if (useNH4) vmax(iNH4,:) = min(vmax(iNH4,:), 10.0 * vmax(iDIC,:) * qmin(iNitr,:))
+    endif
+    if (pquota) vmax(iPO4,:)  = min(vmax(iPO4,:),  10.0 * vmax(iDIC,:) * qmin(iPhos,:))
+    if (fquota) vmax(iFe,:)   = min(vmax(iFe,:),   10.0 * vmax(iDIC,:) * qmin(iIron,:))
+    if (squota) vmax(iSiO2,:) = min(vmax(iSiO2,:), 10.0 * vmax(iDIC,:) * qmin(iSili,:))
+
     !-----------------------------------------------------------------------------------------
     ! other parameters
     qcarbon(:)  =     qcarbon_a * volume(:) ** qcarbon_b
@@ -698,6 +727,30 @@ CONTAINS
 105 format( 5e12.3)
 
   END SUBROUTINE sub_init_plankton
+
+  SUBROUTINE check_quotas(io, element)
+    integer, intent(in) :: io
+    character(len=*), intent(in) :: element
+    integer :: jp
+
+    do jp=1,npmax
+       if (qmin(io,jp).gt.qmax(io,jp)) then
+          write(*,101) 'WARNING: ',element,' Qmin > Qmax for population ',jp, &
+               '. Qmin, Qmax = ',qmin(io,jp),qmax(io,jp)
+       endif
+       if (qmax(io,jp).gt.qsat(io,jp)) then
+          write(*,101) 'WARNING: ',element,' Qmax > Qsat for population ',jp, &
+               '. Qmax, Qsat = ',qmax(io,jp),qsat(io,jp)
+       endif
+       if (qsat(io,jp).lt.qmin(io,jp)) then
+          write(*,101) 'WARNING: ',element,' Qsat < Qmin for population ',jp, &
+               '. Qsat, Qmin = ',qsat(io,jp),qmin(io,jp)
+       endif
+    enddo
+
+101 format(a,a,a,i0,a,2es14.6)
+
+  END SUBROUTINE check_quotas
 
   ! ****************************************************************************************************************************** !
   ! DEFINE AND INITIALIZE PLANKTON POPULATIONS FROM INPUT FILE
