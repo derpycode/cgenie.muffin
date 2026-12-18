@@ -476,7 +476,7 @@ CONTAINS
     vmax(iDIC,:)    = merge(vmaxDIC_a_pft_cocco * volume(:) ** vmaxDIC_b_pft_cocco,vmax(iDIC,:),pft.eq.'coccolithophore')
     vmax(iDIC,:)    = merge(vmaxDIC_a_pft_diatom * volume(:) ** vmaxDIC_b_pft_diatom,vmax(iDIC,:),pft.eq.'diatom')
     vmax(iDIC,:)    = merge(vmaxDIC_a_pft_eukaryote * volume(:) ** vmaxDIC_b_pft_eukaryote,vmax(iDIC,:),pft.eq.'eukaryote')
-    vmax(iDIC,:)    = merge(vmaxDIC_a_pft_diazotroph * volume(:) ** vmaxDIC_b_pft_diazotroph,vmax(iDIC,:),pft.eq.'diazotroph') ! Aaron Diatom 23
+    vmax(iDIC,:)    = merge(vmaxDIC_a_pft_diazotroph * volume(:) ** vmaxDIC_b_pft_diazotroph,vmax(iDIC,:),pft.eq.'diazotroph')
     !-----------------------------------------------------------------------------------------
     if (nquota) then ! nitrogen parameters
        qmin(iNitr,:)      =    qminN_a * volume(:) **    qminN_b
@@ -509,6 +509,7 @@ CONTAINS
        if (qsatP_a.ne.0.0) qsat(iPhos,:) = qsatP_a * volume(:) ** qsatP_b
        vmax(iPO4,:)     = vmaxPO4_a  * volume(:) **  vmaxPO4_b * autotrophy(:)
        affinity(iPO4,:) = affinPO4_a * volume(:) ** affinPO4_b * autotrophy(:)
+       affinity(iPO4,:) = merge(affinPO4_a_pft_diatom * volume(:) ** affinPO4_b_pft_diatom * autotrophy(:),affinity(iPO4,:),pft.eq.'diatom')
        kexc(iPhos,:)    =   kexcP_a  * volume(:) **    kexcP_b
     endif
     !-----------------------------------------------------------------------------------------
@@ -519,6 +520,7 @@ CONTAINS
        if (qsatFe_a.ne.0.0) qsat(iIron,:) = qsatFe_a * volume(:) ** qsatFe_b
        vmax(iFe,:)     =  vmaxFe_a * volume(:) **  vmaxFe_b * autotrophy(:)
        affinity(iFe,:) = affinFe_a * volume(:) ** affinFe_b * autotrophy(:)
+       affinity(iFe,:) = merge(affinFe_a_pft_diatom * volume(:) ** affinFe_b_pft_diatom * autotrophy(:),affinity(iFe,:),pft.eq.'diatom')
        kexc(iIron,:)   =  kexcFe_a * volume(:) **  kexcFe_b
        ! Diazotrophs have higher Fe demands - Fanny Jun20
        qmin(iIron,:)   = merge(qmin(iIron,:)*10.0,qmin(iIron,:),Nfix.eq.1.0)
@@ -594,7 +596,7 @@ CONTAINS
 
     ! detrital partitioning
     ! NOTE: fraction partitioned into DOM (a seperate and explicit array is created for 1-minus this -- the fraction into POM)
-    beta_graz(:) =beta_graz_a - (beta_graz_a-beta_graz_b) / (1.0+beta_mort_c/diameter(:))
+    beta_graz(:) =beta_graz_a - (beta_graz_a-beta_graz_b) / (1.0+beta_graz_c/diameter(:))
     beta_mort(:) =beta_mort_a - (beta_mort_a-beta_mort_b) / (1.0+beta_mort_c/diameter(:))
 
     ! ****************************************************************************************

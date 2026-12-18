@@ -85,10 +85,12 @@ MODULE ecogem_lib
   logical :: ctrl_p_quota_droop = .true.   ! use normalized Droop for P growth limitation
   real :: vmaxPO4_a,   vmaxPO4_b           ! a/b: maximum uptake rate (Michaelis-Menten)
   real :: affinPO4_a,  affinPO4_b          ! a/b: uptake affinity     (Michaelis-Menten)
+  real :: affinPO4_a_pft_diatom,affinPO4_b_pft_diatom ! a/b: diatom uptake affinity (Michaelis-Menten)
   real :: kexcP_a,     kexcP_b             ! a/b: excretion rate
   namelist/ini_ecogem_nml/qminP_a,qmaxP_a,vmaxPO4_a,affinPO4_a,kexcP_a
   namelist/ini_ecogem_nml/qminP_b,qmaxP_b,vmaxPO4_b,affinPO4_b,kexcP_b
   namelist/ini_ecogem_nml/qsatP_a,qsatP_b,ctrl_p_quota_droop
+  namelist/ini_ecogem_nml/affinPO4_a_pft_diatom,affinPO4_b_pft_diatom
   ! Iron parameters
   real :: qminFe_a,    qminFe_b            ! a/b: minimum quota
   real :: qmaxFe_a,    qmaxFe_b            ! a/b: quota at max growth
@@ -96,10 +98,12 @@ MODULE ecogem_lib
   logical :: ctrl_fe_quota_droop = .true.  ! use normalized Droop for Fe growth limitation
   real :: vmaxFe_a,    vmaxFe_b            ! a/b: maximum uptake rate    (Michaelis-Menten)
   real :: affinFe_a,   affinFe_b           ! a/b: uptake affinity (Michaelis-Menten)
+  real :: affinFe_a_pft_diatom,affinFe_b_pft_diatom   ! a/b: diatom uptake affinity (Michaelis-Menten)
   real :: kexcFe_a,    kexcFe_b            ! a/b: excretion rate
   namelist/ini_ecogem_nml/qminFe_a,qmaxFe_a,vmaxFe_a,affinFe_a,kexcFe_a
   namelist/ini_ecogem_nml/qminFe_b,qmaxFe_b,vmaxFe_b,affinFe_b,kexcFe_b
   namelist/ini_ecogem_nml/qsatFe_a,qsatFe_b,ctrl_fe_quota_droop
+  namelist/ini_ecogem_nml/affinFe_a_pft_diatom,affinFe_b_pft_diatom
   ! Silicon parameters
   real :: qminSi_a,    qminSi_b            ! a/b: minimum quota
   real :: qmaxSi_a,    qmaxSi_b            ! a/b: quota at max growth

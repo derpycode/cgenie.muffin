@@ -8893,6 +8893,14 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
 			<value datatype="real">-0.35</value>
 	                  <description>Phosphate uptake affinity (Michaelis-Menten) - exponent</description>
                     </param>
+                    <param name="affinPO4_a_pft_diatom">
+                        <value datatype="real">1.10</value>
+                        <description>Phosphate uptake affinity for diatoms (Michaelis-Menten) - intercept</description>
+                    </param>
+                    <param name="affinPO4_b_pft_diatom">
+                        <value datatype="real">-0.35</value>
+                        <description>Phosphate uptake affinity for diatoms (Michaelis-Menten) - exponent</description>
+                    </param>
                     <param name="kexcP_a">
 			<value datatype="real">0.0</value>
 	                  <description>Phosphorus excretion rate - intercept</description>
@@ -8945,6 +8953,14 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                     <param name="affinFe_b">
 			<value datatype="real">-0.36</value>
 	                  <description>Iron uptake affinity (Michaelis-Menten) - exponent</description>
+                    </param>
+                    <param name="affinFe_a_pft_diatom">
+                        <value datatype="real">0.175</value>
+                        <description>Iron uptake affinity for diatoms (Michaelis-Menten) - intercept</description>
+                    </param>
+                    <param name="affinFe_b_pft_diatom">
+                        <value datatype="real">-0.36</value>
+                        <description>Iron uptake affinity for diatoms (Michaelis-Menten) - exponent</description>
                     </param>
                     <param name="kexcFe_a">
 			<value datatype="real">0.0</value>
