@@ -205,7 +205,11 @@ subroutine ecogem(          &
   do i=1,n_i
      do j=1,n_j
         if (isocean(i,j).eq.1) then
+           topD = 0.0
            do k=n_k,kbase,-1
+              ! layer mid-point depth for carbonate constants (legacy: layermid not yet set here)
+              if (.not.ctrl_ecogem_legacy_2026) layermid = topD + loc_grid_dz(k)*goldstein_dsc/2.0
+              topD = topD + loc_grid_dz(k)*goldstein_dsc
               CALL sub_calc_carbconst(         &
                    & layermid              , &
                    & loc_ocn(io_T   ,i,j,k), &
