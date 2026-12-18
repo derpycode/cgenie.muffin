@@ -162,6 +162,8 @@ MODULE ecogem_lib
   ! logical control variables
   logical::ctrl_debug_eco_init    ! debug ecogem nml input
   NAMELIST /ini_ecogem_nml/ctrl_debug_eco_init
+  logical::ctrl_ecogem_legacy_2026 = .true. ! restore pre-2027 ECOGEM code paths (bug fixes off) to reproduce past results exactly
+  NAMELIST /ini_ecogem_nml/ctrl_ecogem_legacy_2026
   ! character strings
   character(10)::ctrl_tdep_form           ! form of temperature limitation function
   character(10)::ctrl_photosynth_form     ! form of temperature limitation function

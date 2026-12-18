@@ -120,6 +120,7 @@ CONTAINS
        write(*,68) '  - cost of biosynthesis               (biosynth) :   ',   biosynth
        write(*,68) '  - light attenuation by water              (k_w) :   ',        k_w
        write(*,68) '  - light attenuation by chlorophyll a    (k_chl) :   ',      k_chl
+       write(*,66) '  - legacy (pre-2027) code paths?                 :   ',      ctrl_ecogem_legacy_2026
        write(*,66) '  - restrict MLD for mean light calculation?      :   ',      ctrl_restrict_mld
        write(*,66) '  - PAR attenutation by sea-ice cover?            :   ',      ctrl_PARseaicelimit
        write(*,*)  '- Grazing parameters --------------------------------'
@@ -325,6 +326,7 @@ CONTAINS
     logesd(:)   = log10(diameter(:))
 
     ! Define Traits of Plankton Functional Types
+    ! PFT palatability defaults are applied only if ctrl_ecogem_legacy_2026 (pre-2027 behaviour); otherwise explicit-grazing file values are kept
     do jp=1,npmax
        call lower_case(pft(jp))
        if (pft(jp).eq.'prochlorococcus') then
@@ -341,7 +343,7 @@ CONTAINS
           silicify(jp)    = 0.0
           autotrophy(jp)  = 1.0
           heterotrophy(jp)= 0.0
-          palatability(jp)= 1.0
+          if (ctrl_ecogem_legacy_2026) palatability(jp)= 1.0
        elseif (pft(jp).eq.'picoplankton') then
           NO3up(jp)       = 1.0
           Nfix(jp)        = 0.0
@@ -349,7 +351,7 @@ CONTAINS
           silicify(jp)    = 0.0
           autotrophy(jp)  = 1.0
           heterotrophy(jp)= 0.0
-          palatability(jp)= 1.0
+          if (ctrl_ecogem_legacy_2026) palatability(jp)= 1.0
        elseif (pft(jp).eq.'picoeukaryote') then
           NO3up(jp)           = 0.0
           Nfix(jp)            = 0.0
@@ -364,7 +366,7 @@ CONTAINS
           silicify(jp)    = 1.0
           autotrophy(jp)  = 1.0
           heterotrophy(jp)= 0.0
-          palatability(jp)= par_diatom_palatability_mod ! JDW / Aaron Diatom 23
+          if (ctrl_ecogem_legacy_2026) palatability(jp)= par_diatom_palatability_mod ! JDW / Aaron Diatom 23
        elseif (pft(jp).eq.'coccolithophore') then
           NO3up(jp)       = 1.0
           Nfix(jp)        = 0.0
@@ -372,7 +374,7 @@ CONTAINS
           silicify(jp)    = 0.0
           autotrophy(jp)  = 1.0
           heterotrophy(jp)= 0.0
-          palatability(jp)= 1.0 * par_cocco_palatability_mod
+          if (ctrl_ecogem_legacy_2026) palatability(jp)= 1.0 * par_cocco_palatability_mod
        elseif (pft(jp).eq.'diazotroph') then
           NO3up(jp)           = 0.0
           Nfix(jp)            = 0.0
@@ -387,7 +389,7 @@ CONTAINS
           silicify(jp)    = 0.0
           autotrophy(jp)  = 1.0
           heterotrophy(jp)= 0.0
-          palatability(jp)= 1.0
+          if (ctrl_ecogem_legacy_2026) palatability(jp)= 1.0
        elseif (pft(jp).eq.'eukaryote') then
            NO3up(jp)       = 1.0
            Nfix(jp)        = 0.0
@@ -395,7 +397,7 @@ CONTAINS
            silicify(jp)    = 0.0
            autotrophy(jp)  = 1.0
            heterotrophy(jp)= 0.0
-           palatability(jp)= 1.0 ! Aaron Diatom 23
+           if (ctrl_ecogem_legacy_2026) palatability(jp)= 1.0 
        elseif (pft(jp).eq.'zooplankton') then
           NO3up(jp)           = 0.0
           Nfix(jp)            = 0.0
@@ -417,7 +419,7 @@ CONTAINS
           silicify(jp)    = 0.0
           autotrophy(jp)  = trophic_tradeoff*0.5
           heterotrophy(jp)= trophic_tradeoff*0.5
-          palatability(jp)= 0.5
+          if (ctrl_ecogem_legacy_2026) palatability(jp)= 0.5
        else
           print*," "
           print*,"! ERROR !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
@@ -562,7 +564,7 @@ CONTAINS
 
     ! detrital partitioning
     ! NOTE: fraction partitioned into DOM (a seperate and explicit array is created for 1-minus this -- the fraction into POM)
-    beta_graz(:) =beta_graz_a - (beta_graz_a-beta_graz_b) / (1.0+beta_mort_c/diameter(:))
+    beta_graz(:) =beta_graz_a - (beta_graz_a-beta_graz_b) / (1.0+beta_graz_c/diameter(:))
     beta_mort(:) =beta_mort_a - (beta_mort_a-beta_mort_b) / (1.0+beta_mort_c/diameter(:))
 
     ! ****************************************************************************************
