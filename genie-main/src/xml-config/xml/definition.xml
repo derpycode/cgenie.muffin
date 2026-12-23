@@ -8647,6 +8647,10 @@ par_bio_red_PC_alpha2 scales the offset of 6.0e-3 of Galbraith & Martiny, 2015 C
                         <value datatype="boolean">.FALSE.</value>
                         <description></description>
                     </param>
+                    <param name="ctrl_ecogem_legacy_2026">
+                        <value datatype="boolean">.TRUE.</value>
+                        <description>Restore pre-2027 ECOGEM code paths (bug fixes off: explicit-grazing palatability, carbonate-constant layer depth) to reproduce past results exactly</description>
+                    </param>
                     <param name="fundamental">
                       <value datatype="boolean">.FALSE.</value>
                       <description></description>
